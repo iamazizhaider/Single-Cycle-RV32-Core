@@ -10,13 +10,13 @@ output logic [31:0] RD);
 		$readmemh("DM_Data.mem",DataMem);
 	end
 
-	//The address selects a word (not a byte)
+	//Byte address, word aligned: bits [6:2] select one of 32 words
 	always_comb begin
-		RD = DataMem[A[4:0]]; //Reading Data from Data Memory
+		RD = DataMem[A[6:2]]; //Reading Data from Data Memory
 	end
 
 	always_ff @(posedge clk) begin
-		if (WE) DataMem[A[4:0]] <= #1 WD; //Store word
+		if (WE) DataMem[A[6:2]] <= #1 WD; //Store word
 	end
 
 endmodule

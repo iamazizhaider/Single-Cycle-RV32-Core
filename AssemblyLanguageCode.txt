@@ -1,8 +1,8 @@
 lw x1, 0(x0) 
-lw x2, 1(x0) 
-lw x3, 2(x0) 
-lw x4, 3(x0) 
-lw x5, 4(x0) 
+lw x2, 4(x0) 
+lw x3, 8(x0) 
+lw x4, 12(x0) 
+lw x5, 16(x0) 
 addi x5, x5, 1
 check:	beq x3,  x5, result  
 sltu x6, x1, x2 

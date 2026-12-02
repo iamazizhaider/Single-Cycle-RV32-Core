@@ -1,10 +1,11 @@
 module DataPath(
 output logic [31:0] y,
 output logic [31:0] Instr,
-input logic [2:0] ALUControl, 
+input logic [3:0] ALUControl, 
 input logic Branch,RegWrite,
 input logic [1:0] ImmSrc,
-input logic ResultSrc,ALUSrc,MemWrite,clk,rst);
+input logic [1:0] ResultSrc,
+input logic ALUSrc,MemWrite,Jump,Jalr,clk,rst);
 
 	logic [31:0] PCNext;
 	logic [31:0] PCPlus4,PCTarget;
@@ -49,15 +50,14 @@ input logic ResultSrc,ALUSrc,MemWrite,clk,rst);
 	end
 	
 	//mux for PC Counter
+	logic [31:0] ALUResult;
 	always_comb begin
-		case(PCSrc)
-		0: PCNext = PCPlus4;
-		1: PCNext = PCTarget;
-		endcase
+		if (Jalr) PCNext = {ALUResult[31:1], 1'b0};
+		else if (Jump | PCSrc) PCNext = PCTarget;
+		else PCNext = PCPlus4;
 	end
 	
 	//Algorithmic Logic Unit
-	logic [31:0] ALUResult;
 	ALU LogicUnit(SrcA,SrcB,ALUControl,ALUResult); 
 	
 	//Data Memory
@@ -67,8 +67,9 @@ input logic ResultSrc,ALUSrc,MemWrite,clk,rst);
 	//Mux for Result Source of Instruction
 	always_comb begin
 		case(ResultSrc)
-		0: Result = ALUResult;
-		1: Result = ReadData;
+		2'b01: Result = ReadData;
+		2'b10: Result = PCPlus4; //return address for jal and jalr
+		default: Result = ALUResult;
 		endcase
 	end
 	

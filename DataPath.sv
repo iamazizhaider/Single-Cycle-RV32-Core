@@ -2,7 +2,9 @@ module DataPath(
 output logic [31:0] y,
 output logic [31:0] Instr,
 input logic [2:0] ALUControl, 
-input logic Branch,RegWrite,ImmSrc,ResultSrc,ALUSrc,clk,rst);
+input logic Branch,RegWrite,
+input logic [1:0] ImmSrc,
+input logic ResultSrc,ALUSrc,MemWrite,clk,rst);
 
 	logic [31:0] PCNext;
 	logic [31:0] PCPlus4,PCTarget;
@@ -10,7 +12,7 @@ input logic Branch,RegWrite,ImmSrc,ResultSrc,ALUSrc,clk,rst);
 	//PC Counter
 	logic [31:0] PC = 0;
 	always_ff @(posedge clk) begin
-		PC <= #1 PCNext;
+		PC <= #1 rst ? 32'd0 : PCNext; //reset restarts the program
 	end
 	
 	//Adder for PC 
@@ -60,7 +62,7 @@ input logic Branch,RegWrite,ImmSrc,ResultSrc,ALUSrc,clk,rst);
 	
 	//Data Memory
 	logic [31:0] ReadData;
-	DataMemory DM(ALUResult,ReadData);
+	DataMemory DM(clk,MemWrite & ~rst,ALUResult,RD2,ReadData);
 	
 	//Mux for Result Source of Instruction
 	always_comb begin

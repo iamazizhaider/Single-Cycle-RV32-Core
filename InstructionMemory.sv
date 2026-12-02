@@ -5,7 +5,7 @@ output logic [31:0] Instr);
 	logic [31:0] InstrMem [31:0];  //2D Array
 
 	initial begin
-		$readmemb("C:/Users/PC/OneDrive/Desktop/CEP/Codes/IM_Data.mem",InstrMem);
+		$readmemb("IM_Data.mem",InstrMem);
 	end
 
 	always_comb begin
